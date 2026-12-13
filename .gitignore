@@ -36,3 +36,6 @@ local.properties
 *.iml
 .DS_Store
 Thumbs.db
+
+# ============ 截图工作目录（临时）============
+/shots/
