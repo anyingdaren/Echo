@@ -8,7 +8,21 @@ Kotlin · Jetpack Compose · sherpa-onnx（SenseVoice + Piper）· Room · minSd
 
 ## 长什么样
 
-<img src="docs/images/01-teachers.png" width="300" alt="选择老师"> <img src="docs/images/02-correction.png" width="300" alt="逐句批改">
+| 首页：按老师分组 | 选老师：六种教法 | 逐句批改：两处问题 |
+|:---:|:---:|:---:|
+| <img src="docs/images/03-home.png" width="240"> | <img src="docs/images/01-teachers.png" width="240"> | <img src="docs/images/05-correction.png" width="240"> |
+| 黄色「待跟读」= 卡在等你读完 | 音色、教法、记忆各自独立 | 红划错、绿给改法，下面接「听示范 / 说一遍」 |
+
+| 跟读过关 | 中文混说也算错 | 介词与搭配 |
+|:---:|:---:|:---:|
+| <img src="docs/images/04-pass.png" width="240"> | <img src="docs/images/07-chinese-mix.png" width="240"> | <img src="docs/images/06-travel.png" width="240"> |
+| 比对第二次识别结果，过了才放你走 | 夹中文不算「说错」，但会被改写成完整英文 | `in the airport` → `at the airport`，`will lost` → `get lost` |
+
+<p align="center">
+  <img src="docs/images/02-correction.png" width="320" alt="词汇误用：clear up vs clearer">
+</p>
+
+> 截图里的会话内容是为演示生成的样例数据，不是真实练习记录；状态栏已裁掉，用户头像已打码。
 
 ---
 
@@ -120,12 +134,15 @@ docs/                           产品与工程文档
 
 ---
 
-## 关于隐私
+## 关于隐私与安全
 
 - 语音**不上传**：识别和合成都在本机完成
 - 只有「你这句话怎么改」这一段文本会发给你自己配置的大模型接口，用你自己的 Key、自己的账号
 - 会话记录、学生画像、花费统计全部存在本机 Room 数据库
 - 仓库里不含 API Key、不含个人会话记录、不含语音模型和安装包
+- 请求走 HTTPS（OkHttp 默认信任链 + 主机名校验），Key 放在请求头，不进 URL 和日志
+
+完整的检查项、风险分级和整改建议见 [docs/16-安全审查-v0.9.8.md](docs/16-安全审查-v0.9.8.md)。一句话版本：代码侧干净，最大的口子是**现在发的是 debug 包（可调试）**，自己用没事，对外分发前要换 release 签名。
 
 ---
 
