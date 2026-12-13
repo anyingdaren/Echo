@@ -32,6 +32,23 @@ class LlmClient {
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     /**
+     * 唯一的 URL 出口，顺手拦明文 http。
+     *
+     * 这个 App 允许用户填任意 OpenAI 兼容地址，所以**不做域名白名单**（那会把自建网关、
+     * 第三方兼容服务全堵死），只强制 https：http 会让 API Key 和整段对话在链路上明文可读。
+     */
+    private fun endpoint(s: Settings, path: String): String {
+        val base = s.apiBase.trim().trimEnd('/')
+        if (!base.startsWith("https://", ignoreCase = true)) {
+            throw LlmException(
+                "接口地址必须以 https:// 开头（现在是「${base.take(40)}」）。" +
+                    "明文 http 会让 API Key 和对话内容在链路上被读走，这次请求已拦下。"
+            )
+        }
+        return base + path
+    }
+
+    /**
      * org.json 的坑：字段值是 JSON `null` 时，`optString` 会返回字符串 `"null"`，
      * 而不是默认值（只有"键不存在"才走默认值）。
      *
@@ -128,7 +145,7 @@ class LlmClient {
             })
         }.toString()
 
-        val url = s.apiBase.trimEnd('/') + "/chat/completions"
+        val url = endpoint(s, "/chat/completions")
         val req = Request.Builder()
             .url(url)
             .addHeader("Authorization", "Bearer ${s.apiKey}")
@@ -215,7 +232,7 @@ class LlmClient {
             })
         }.toString()
 
-        val url = s.apiBase.trimEnd('/') + "/chat/completions"
+        val url = endpoint(s, "/chat/completions")
         val req = Request.Builder()
             .url(url)
             .addHeader("Authorization", "Bearer ${s.apiKey}")
@@ -253,7 +270,7 @@ class LlmClient {
             put("filter_markdown", true)
         }.toString()
 
-        val url = s.apiBase.trimEnd('/') + "/tools/tts"
+        val url = endpoint(s, "/tools/tts")
         val req = Request.Builder()
             .url(url)
             .addHeader("Authorization", "Bearer ${s.apiKey}")
@@ -289,7 +306,7 @@ class LlmClient {
             })
         }.toString()
 
-        val url = s.apiBase.trimEnd('/') + "/chat/completions"
+        val url = endpoint(s, "/chat/completions")
         val req = Request.Builder()
             .url(url)
             .addHeader("Authorization", "Bearer ${s.apiKey}")
@@ -356,3 +373,4 @@ class LlmClient {
             .getOrElse { throw LlmException("JSON 解析失败：${text.take(120)}") }
     }
 }
+

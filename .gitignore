@@ -30,6 +30,7 @@ EchoApp/**/.cxx/
 *.p12
 keystore.properties
 local.properties
+/keystore/
 
 # ============ IDE / 系统 ============
 .idea/

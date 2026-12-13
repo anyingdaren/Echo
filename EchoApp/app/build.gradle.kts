@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+}
+
+// 签名信息放本机 keystore.properties（.gitignore 已挡住，不进仓库）。
+// 文件不存在时 release 会产出未签名包，方便别人 fork 后直接 assembleRelease 验证编译。
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
 
 android {
@@ -16,8 +25,8 @@ android {
         applicationId = "com.echo.tutor"
         minSdk = 27
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.9.8"
+        versionCode = 21
+        versionName = "0.9.9"
 
         // 只打 64 位，省一半 .so 体积
         ndk {
@@ -25,9 +34,32 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            if (keystorePropsFile.exists()) {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+        // 本机的 C:\Users\<user>\.android 不可写，AGP 会在那儿建 debug.keystore 然后失败。
+        // 有本地副本就改用它；没有就退回 AGP 默认行为，别人 fork 后不受影响。
+        val localDebugStore = rootProject.file("../keystore/debug-copy.keystore")
+        if (localDebugStore.exists()) {
+            getByName("debug").apply {
+                storeFile = localDebugStore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

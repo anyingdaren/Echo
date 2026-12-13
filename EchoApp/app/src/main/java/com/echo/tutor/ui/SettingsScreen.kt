@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -16,6 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echo.tutor.core.Settings
@@ -88,8 +93,18 @@ fun SettingsScreen(
                 // ---------- 接口 ----------
                 Section("接口") {
                     Field("接口地址", draft.apiBase) { apply(draft.copy(apiBase = it)) }
+                    if (!draft.baseSecure) {
+                        // 只在填了非法地址时才唠叨；默认值是 https，正常用户永远看不到这行
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "必须以 https:// 开头，否则请求会被拦下——明文 http 会让 Key 和对话内容被读走。",
+                            fontSize = 11.5.sp,
+                            lineHeight = 16.sp,
+                            color = C.Del
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
-                    Field("API Key", draft.apiKey) { apply(draft.copy(apiKey = it)) }
+                    Field("API Key", draft.apiKey, password = true) { apply(draft.copy(apiKey = it)) }
                     Spacer(Modifier.height(10.dp))
                     Field("模型名", draft.model) { apply(draft.copy(model = it)) }
                     Spacer(Modifier.height(8.dp))
@@ -435,7 +450,9 @@ private fun RowTitle(t: String) {
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit) {
+private fun Field(label: String, value: String, password: Boolean = false, onChange: (String) -> Unit) {
+    // 输入框默认打码，点「显示」才明文——别人在旁边瞥一眼、或者手滑截图都带不走 Key
+    var revealed by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -444,6 +461,24 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         textStyle = LocalTextStyle.current.copy(fontSize = 13.sp),
         shape = RoundedCornerShape(10.dp),
+        visualTransformation =
+            if (password && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (password) KeyboardType.Password else KeyboardType.Uri,
+            imeAction = ImeAction.Done
+        ),
+        trailingIcon = {
+            if (password) {
+                Text(
+                    if (revealed) "隐藏" else "显示",
+                    fontSize = 12.sp,
+                    color = C.User,
+                    modifier = Modifier
+                        .clickable { revealed = !revealed }
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+        },
     )
 }
 

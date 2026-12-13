@@ -35,6 +35,9 @@ data class Settings(
 ) {
     val usable: Boolean get() = apiKey.isNotBlank() && apiBase.isNotBlank() && model.isNotBlank()
 
+    /** 接口地址必须是 https。明文 http 会让 API Key 和对话内容在链路上被直接读走 */
+    val baseSecure: Boolean get() = apiBase.trim().startsWith("https://", ignoreCase = true)
+
     /** 把单价推到全局，统计面板用 */
     fun applyPricing() {
         Pricing.cachedPerMillion = priceCached
