@@ -1,0 +1,15 @@
+# 模型与 so 库都不进版本库（总共 300+ MB）
+app/libs/*.aar
+app/src/main/assets/models/**
+
+# Android
+*.iml
+.gradle/
+/local.properties
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.idea/
+*.hprof

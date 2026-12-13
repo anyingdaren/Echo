@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 三根声波柱，全部落在 72dp 安全区内（18~90） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,49h7v14h-7z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.5,41h7v30h-7z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,46h7v20h-7z" />
+</vector>

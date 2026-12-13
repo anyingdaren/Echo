@@ -1,0 +1,38 @@
+# ============ 本机工具链与依赖缓存（约 3 GB，不进版本库）============
+/sdk/
+/gradle-home/
+/tools/
+/dl/
+
+# ============ 构建产物 ============
+/EchoApp/app/build/
+/EchoApp/build/
+/EchoApp/.gradle/
+/EchoApp/.kotlin/
+/EchoApp/app/.gradle/
+/EchoApp/app/.kotlin/
+/EchoApp/local.properties
+/EchoApp/captures/
+EchoApp/**/.externalNativeBuild/
+EchoApp/**/.cxx/
+*.hprof
+
+# ============ 安装包：单个 349 MB，走 GitHub Release 附件，不进仓库 ============
+/*.apk
+
+# ============ 语音模型：300+ MB，见 README 获取方式 ============
+/EchoApp/app/src/main/assets/models/
+/EchoApp/app/libs/*.aar
+
+# ============ 签名与密钥，任何情况都不进版本库 ============
+*.jks
+*.keystore
+*.p12
+keystore.properties
+local.properties
+
+# ============ IDE / 系统 ============
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

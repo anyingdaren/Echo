@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      边到边（edge-to-edge）：
+      targetSdk 35 起，Android 15+（ColorOS 16 / HyperOS 3 / OriginOS 5 等）会强制应用
+      绘制到状态栏和导航栏底下，这几个颜色属性在新系统上会被忽略。
+      所以真正起作用的是 MainActivity 里的 enableEdgeToEdge() + Compose 侧的 insets 内边距；
+      这里保留透明值只是为了 Android 8~14 上的观感一致。
+    -->
+    <style name="Theme.Echo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F7F6F3</item>
+    </style>
+</resources>
